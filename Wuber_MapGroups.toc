@@ -6,9 +6,12 @@
 ## Version: 1.1.0
 ## X-License: GPL-3.0-only
 ## Category: Transportation
+## SavedVariables: WuberMapGroupsDB
 ## SavedVariablesPerCharacter: WuberMapGroupsCache
 ## Dependencies: Wuber
-## OptionalDeps: OpenMap, Questie, Wuber_PerfFix
+## OptionalDeps: OpenMap, Questie
 
+Options.lua
 Cache.lua
+Speed.lua
 Wuber_MapGroups.lua

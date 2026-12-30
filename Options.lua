@@ -1,0 +1,100 @@
+-- Wuber MapGroups: unofficial companion addon for Wuber. License: GPL-3.0-only, see LICENSE.
+--
+-- The options, in the game's own settings (Options > AddOns). ns.opt[key] is always the value in force; every change applies at once.
+
+local NAME, ns = ...
+
+local OPTIONS = { -- in the order they are shown; from, to, step: a slider, else a checkbox
+	{ head = "map" },
+	{ key = "radius", default = 50, from = 30, to = 100, step = 5, unit = "%d px" }, -- (a group with its ring is 48 wide on a large map)
+	{ key = "minGroup", default = 2, from = 2, to = 10, step = 1, unit = "%d" },
+	{ key = "rows", default = 12, from = 5, to = 20, step = 1, unit = "%d" },
+	{ key = "prices", default = true },
+	{ head = "speed" },
+	{ key = "smart", default = true },
+	{ key = "gap", default = 0, from = 0, to = 2, step = 0.5, unit = "%.1f s" },
+	{ key = "still", default = false },
+}
+
+local TEXT = GetLocale() == "deDE" and {
+	map = "Karte", speed = "Leistung", off = "wie Wuber",
+	radius = { "Abstand zum Gruppieren", "Fahrer, deren Icons auf dem Bildschirm so nah beieinander liegen, werden eine Gruppe." },
+	minGroup = { "Gruppe ab so vielen Fahrern", "Weniger Fahrer bleiben einzelne Icons." },
+	rows = { "Zeilen in der Fahrerliste", "Weitere Fahrer erreichst du mit dem Mausrad." },
+	prices = { "Preis unter einzelnen Fahrern", "Zeigt den Preis auch unter offenen Fahrern ohne Gruppe." },
+	smart = { "Unnötige Arbeit sparen", "Wuber rechnet auf der Karte vieles mehrfach aus. Das Addon merkt sich die Ergebnisse kurz und zeichnet beim Verschieben von OpenMap erst danach neu. Die Karte sieht gleich aus." },
+	gap = { "Fahrer höchstens alle ... aktualisieren", "Bremst Wubers Aktualisierung bei vielen Fahrern. Karte, Listen und Namensplaketten hinken dann bis zu so lange hinterher." },
+	still = { "Icons ohne Drehung", "Das Licht um die Icons und das Portal darin stehen auf der Karte still." },
+} or {
+	map = "Map", speed = "Performance", off = "as Wuber",
+	radius = { "Grouping distance", "Drivers whose icons are this close on the screen become one group." },
+	minGroup = { "Drivers needed for a group", "Fewer drivers stay single icons." },
+	rows = { "Rows in the driver list", "The mouse wheel reaches the others." },
+	prices = { "Price under single drivers", "Also shows the price under open drivers who are in no group." },
+	smart = { "Skip needless work", "Wuber works many things out again and again on the map. The addon keeps the results for a moment, and redraws after OpenMap was moved, not during it. The map looks the same." },
+	gap = { "Update drivers at most every", "Slows Wuber's updates down when there are many drivers. The map, lists and nameplates can then be this far behind." },
+	still = { "Icons without rotation", "The light round the icons and the portal in them stand still on the map." },
+}
+
+local opt = {}
+ns.opt = opt
+for _, o in ipairs(OPTIONS) do
+	if o.key then opt[o.key] = o.default end
+end
+
+-- a stored value that still makes sense, or nil
+local function Valid(o, value)
+	if type(value) ~= type(o.default) then return nil end
+	if o.from and not (value >= o.from and value <= o.to) then return nil end
+	return value
+end
+
+local function Set(o, value)
+	value = Valid(o, value)
+	if value == nil or opt[o.key] == value then return end
+	opt[o.key] = value
+	if value == o.default then value = nil end
+	WuberMapGroupsDB[o.key] = value
+	if ns.Changed then ns.Changed() end
+end
+
+local function Register()
+	local S = Settings
+	if type(S) ~= "table" or not (S.RegisterVerticalLayoutCategory and S.RegisterProxySetting and S.RegisterAddOnCategory) then return end
+	local category, layout = S.RegisterVerticalLayoutCategory("Wuber MapGroups")
+	for _, o in ipairs(OPTIONS) do
+		if o.head then
+			if layout and CreateSettingsListSectionHeaderInitializer then
+				layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(TEXT[o.head]))
+			end
+		else
+			local name, tip = TEXT[o.key][1], TEXT[o.key][2]
+			local setting = S.RegisterProxySetting(category, "WUBER_MAPGROUPS_" .. o.key:upper(),
+				o.from and S.VarType.Number or S.VarType.Boolean, name, o.default,
+				function() return opt[o.key] end, function(value) Set(o, value) end)
+			if o.from then
+				local slider = S.CreateSliderOptions(o.from, o.to, o.step)
+				slider:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(value)
+					return value == 0 and TEXT.off or o.unit:format(value)
+				end)
+				S.CreateSlider(category, setting, slider, tip)
+			else
+				S.CreateCheckbox(category, setting, tip)
+			end
+		end
+	end
+	S.RegisterAddOnCategory(category)
+end
+
+local loader = CreateFrame("Frame")
+loader:RegisterEvent("ADDON_LOADED")
+loader:SetScript("OnEvent", function(self, _, name)
+	if name ~= NAME then return end
+	self:UnregisterEvent("ADDON_LOADED")
+	if type(WuberMapGroupsDB) ~= "table" then WuberMapGroupsDB = {} end
+	for _, o in ipairs(OPTIONS) do
+		local value = o.key and Valid(o, WuberMapGroupsDB[o.key])
+		if value ~= nil and o.key then opt[o.key] = value end
+	end
+	Register()
+end)

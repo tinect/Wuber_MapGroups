@@ -31,10 +31,28 @@ Requires Wuber (3.0.0 or newer). OpenMap and Questie are supported but optional.
 
 With the game's Gamepad UI on there is no right-click; use the button in the list instead.
 
-## Tuning
+## Options
 
-Constants at the top of `Wuber_MapGroups.lua`: `RADIUS` (50 px, how close pins must be to group),
-`MIN_GROUP` (2 drivers), `ROWS` (12 rows in the list), `SMALLEST` (0.85, a group's size on a small map).
+In the game: Options > AddOns > Wuber MapGroups. Every change applies at once.
+
+| Option | Default | |
+|---|---|---|
+| Grouping distance | 50 px | how close on the screen drivers become one group |
+| Drivers needed for a group | 2 | |
+| Rows in the driver list | 12 | the mouse wheel reaches the others |
+| Price under single drivers | on | |
+| Skip needless work | on | see below; the map looks the same |
+| Update drivers at most every | as Wuber | up to 2 s; map, lists and nameplates can then be this far behind |
+| Icons without rotation | off | the light round the icons and the portal in them stand still |
+
+## Performance (`Speed.lua`)
+
+"Skip needless work" covers what Wuber 3.0.0 does more often than needed:
+
+- Place names are made plain again at every comparison: the results are kept.
+- The card by the cursor sorts all drivers ten times a second: once a second is enough, and at once when they change.
+- The glow of every pin compares its driver with all others: once per price.
+- OpenMap reports every step of a pan or zoom and Wuber redraws all pins each time: now once, 0.3 s after the last.
 
 ## After a Wuber update
 

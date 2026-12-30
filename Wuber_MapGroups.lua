@@ -3,6 +3,8 @@
 -- Groups Wuber's map pins (written against Wuber 3.0.0), applied from outside through its global table.
 -- Works on the pins after Wuber has placed them: nothing in Wuber's files or in its driver data changes.
 
+local _, ns = ...
+local opt = ns.opt
 local W = Wuber
 if type(W) ~= "table" or type(W.Mod) ~= "function" or type(W.Map) ~= "table" then return end
 
@@ -27,10 +29,7 @@ for _, need in ipairs({ { Base, "pins" }, { Base, "Canvas" }, { Base, "MapShown"
 	end
 end
 
-local RADIUS = 50       -- pins this close on the screen (pixels) become one group: a group with its ring is 48 wide on a large map
-local MIN_GROUP = 2     -- drivers needed for a group
 local TICK = 0.1        -- how often the map's zoom is looked at while it is open (seconds)
-local ROWS = 12         -- rows of the list, more with the mouse wheel
 local ROW_H, LIST_W, PAD = 22, 270, 10
 local SMALLEST = 0.85   -- Wuber draws its pins smaller on a small map (down to 2/3); a group no smaller than this, for its number
 local UNREAD = 0.5      -- seconds a row of the list takes no click after it turned into another driver under the mouse
@@ -265,9 +264,9 @@ end
 function FillList()
 	local g = list.group
 	local rows, n = g.drivers, #g.drivers
-	list.offset = max(0, min(list.offset, n - ROWS))
+	list.offset = max(0, min(list.offset, n - opt.rows))
 	list.title:SetText(g.title .. "  ·  " .. L.drivers:format(n))
-	local shown = min(n, ROWS)
+	local shown = min(n, opt.rows)
 	for i = 1, max(shown, #list.rows) do
 		local row, d = Row(i), i <= shown and rows[i + list.offset] or nil
 		row:SetShown(d ~= nil)
@@ -286,7 +285,7 @@ function FillList()
 			if row.over then PinsMod.Tooltip(row) end
 		end
 	end
-	local more = n > ROWS
+	local more = n > opt.rows
 	list.more:SetShown(more)
 	if more then list.more:SetText(L.wheel:format(list.offset + 1, list.offset + shown, n)) end
 	FillStamp()
@@ -504,7 +503,7 @@ end
 local prices = setmetatable({}, { __mode = "k" })
 local function PriceUnder(pin)
 	local v, tag = pin.data, prices[pin]
-	local show = type(v) == "table" and v.state == "open" and not v.own and not v.price and (Num(v.fare) or 0) > 0
+	local show = opt.prices and type(v) == "table" and v.state == "open" and not v.own and not v.price and (Num(v.fare) or 0) > 0
 	if not show then
 		if tag then tag:Hide() end
 		return
@@ -558,13 +557,14 @@ local function Regroup()
 	local fit, wide = Base.MapFit()
 	lastW, lastH, lastS, lastFit, lastWide = w, h, s, fit, wide
 	local size = max(SMALLEST, fit)
-	local radius, step = RADIUS * size, s * wide
+	local radius, step = opt.radius * size, s * wide
 
 	-- every pin that shows a driver, where it is on the screen. The chosen driver and your own pin stay by themselves
 	local spots, alone = {}, {}
 	for _, pin in ipairs(Base.pins) do
 		if pin.key and pin.nx then
 			HookPin(pin)
+			if ns.Calm then ns.Calm(pin, pin.auraRing, pin.portal) end
 			local d = not (pin.data and pin.data.own) and not pin.chosen and Base.Driver(pin.key)
 			if d then
 				-- (by the spot itself: Wuber lays drivers who stand on the very same one round it)
@@ -606,7 +606,7 @@ local function Regroup()
 					end
 				end
 			end
-			if #members >= MIN_GROUP then
+			if #members >= opt.minGroup then
 				n = n + 1
 				local g = groups[n]
 				if not g then
@@ -632,6 +632,7 @@ local function Regroup()
 					g.body:SetFrameLevel(want + 2)
 					g.tag:SetFrameLevel(want + 3)
 				end
+				if ns.Calm then ns.Calm(g, g.ring) end
 				g:Show()
 				if g.open > 0 then g.ring:Start() else g.ring:Hide() end
 			else
@@ -764,7 +765,7 @@ end
 
 local refresh = M.Refresh
 function M.Refresh(...)
-	refresh(...)
+	if refresh(...) == true then return end -- (put off: Speed.lua)
 	if not Base.MapShown() then return end
 	if not ticker then
 		ticker = NewFrame("Frame", WorldMapFrame)
@@ -776,4 +777,11 @@ function M.Refresh(...)
 		PaintToggle()
 		LiftAll()
 	end)
+end
+
+-- An option has changed.
+function ns.Changed()
+	if not Base.MapShown() then return end
+	if ns.DrawNow then ns.DrawNow() end
+	Safe("map groups options", M.Refresh)
 end

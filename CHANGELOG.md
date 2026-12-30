@@ -10,6 +10,9 @@ For Wuber 3.0.0, which this version requires.
 - A row of the list takes no click for half a second after it turned into another driver under the mouse
 - With "Wuber only" switched on, the pins are above every icon on the map, also the flight points and dungeons of OpenMap and Leatrix Maps
 - The price is also shown under an open driver who is in no group
+- Options in the game's settings: grouping distance, drivers per group, rows in the list, price under single drivers
+- Less work for Wuber on the map: sorting, place names and the pins' glow are not worked out anew each time, and pins are redrawn after OpenMap was moved, not during it
+- Optional: update the drivers less often (up to every 2 seconds), and icons without rotation
 - A group's tooltip stays away while its list is open
 - With a Wuber older than 3.0.0 the addon says so in chat and does nothing
 - Removed: asking for drivers while the map is open. Wuber 3.0.0 does that itself
