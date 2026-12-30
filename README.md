@@ -1,5 +1,7 @@
 # Wuber MapGroups
 
+**[Download on CurseForge](https://www.curseforge.com/wow/addons/wuber-mapgroups)**
+
 Unofficial companion addon for [Wuber](https://www.curseforge.com/projects/1813140) on WoW Forever. Not made or
 endorsed by Wuber's author. It tidies up Wuber's drivers on the world map and changes no Wuber files.
 
