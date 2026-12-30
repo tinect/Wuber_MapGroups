@@ -17,22 +17,22 @@ local OPTIONS = { -- in the order they are shown; from, to, step: a slider, else
 }
 
 local TEXT = GetLocale() == "deDE" and {
-	map = "Karte", speed = "Leistung", off = "wie Wuber",
+	map = "Karte", speed = "Leistung", off = "wie Wuber", default = "Standard: %s", yes = "an", no = "aus",
 	radius = { "Abstand zum Gruppieren", "Fahrer, deren Icons auf dem Bildschirm so nah beieinander liegen, werden eine Gruppe." },
 	minGroup = { "Gruppe ab so vielen Fahrern", "Weniger Fahrer bleiben einzelne Icons." },
 	rows = { "Zeilen in der Fahrerliste", "Weitere Fahrer erreichst du mit dem Mausrad." },
 	prices = { "Preis unter einzelnen Fahrern", "Zeigt den Preis auch unter offenen Fahrern ohne Gruppe." },
 	smart = { "Unnötige Arbeit sparen", "Wuber rechnet auf der Karte vieles mehrfach aus. Das Addon merkt sich die Ergebnisse kurz und zeichnet beim Verschieben von OpenMap erst danach neu. Die Karte sieht gleich aus." },
-	gap = { "Fahrer höchstens alle ... aktualisieren", "Bremst Wubers Aktualisierung bei vielen Fahrern. Karte, Listen und Namensplaketten hinken dann bis zu so lange hinterher." },
+	gap = { "Fahrer höchstens alle ... aktualisieren", "Bremst Wubers Aktualisierung bei vielen Fahrern. Karte, Listen und Namensplaketten hinken dann bis zu so lange hinterher. Wuber selbst: Listen bis zu 10×, Karte bis zu 4× pro Sekunde." },
 	still = { "Icons ohne Drehung", "Das Licht um die Icons und das Portal darin stehen auf der Karte still." },
 } or {
-	map = "Map", speed = "Performance", off = "as Wuber",
+	map = "Map", speed = "Performance", off = "as Wuber", default = "Default: %s", yes = "on", no = "off",
 	radius = { "Grouping distance", "Drivers whose icons are this close on the screen become one group." },
 	minGroup = { "Drivers needed for a group", "Fewer drivers stay single icons." },
 	rows = { "Rows in the driver list", "The mouse wheel reaches the others." },
 	prices = { "Price under single drivers", "Also shows the price under open drivers who are in no group." },
 	smart = { "Skip needless work", "Wuber works many things out again and again on the map. The addon keeps the results for a moment, and redraws after OpenMap was moved, not during it. The map looks the same." },
-	gap = { "Update drivers at most every", "Slows Wuber's updates down when there are many drivers. The map, lists and nameplates can then be this far behind." },
+	gap = { "Update drivers at most every", "Slows Wuber's updates down when there are many drivers. The map, lists and nameplates can then be this far behind. Wuber itself: lists up to 10 times, the map up to 4 times a second." },
 	still = { "Icons without rotation", "The light round the icons and the portal in them stand still on the map." },
 }
 
@@ -47,6 +47,12 @@ local function Valid(o, value)
 	if type(value) ~= type(o.default) then return nil end
 	if o.from and not (value >= o.from and value <= o.to) then return nil end
 	return value
+end
+
+-- a value in words, as the slider and the tooltip show it
+local function Say(o, value)
+	if not o.from then return value and TEXT.yes or TEXT.no end
+	return value == 0 and TEXT.off or o.unit:format(value)
 end
 
 local function Set(o, value)
@@ -68,15 +74,14 @@ local function Register()
 				layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(TEXT[o.head]))
 			end
 		else
-			local name, tip = TEXT[o.key][1], TEXT[o.key][2]
+			local name = TEXT[o.key][1]
+			local tip = TEXT[o.key][2] .. "\n\n" .. TEXT.default:format(Say(o, o.default))
 			local setting = S.RegisterProxySetting(category, "WUBER_MAPGROUPS_" .. o.key:upper(),
 				o.from and S.VarType.Number or S.VarType.Boolean, name, o.default,
 				function() return opt[o.key] end, function(value) Set(o, value) end)
 			if o.from then
 				local slider = S.CreateSliderOptions(o.from, o.to, o.step)
-				slider:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(value)
-					return value == 0 and TEXT.off or o.unit:format(value)
-				end)
+				slider:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(value) return Say(o, value) end)
 				S.CreateSlider(category, setting, slider, tip)
 			else
 				S.CreateCheckbox(category, setting, tip)

@@ -1,16 +1,18 @@
 -- The options, and what Speed.lua saves (after stub.lua).
 
 -- options: stored ones are read once the addon is loaded, nonsense is left out
-local registered, shown = {}, nil
+local registered, shown, tips = {}, nil, {}
 Settings = { VarType={Number="number",Boolean="boolean"},
   RegisterVerticalLayoutCategory=function(n) shown=n return {}, {AddInitializer=function() end} end,
-  RegisterProxySetting=function(_,var,kind,name,default,get,set) assert(type(default)==kind and #name>0) registered[var]={get=get,set=set} return registered[var] end,
+  RegisterProxySetting=function(_,var,kind,name,default,get,set) assert(type(default)==kind and #name>0) registered[var]={get=get,set=set,var=var} return registered[var] end,
   CreateSliderOptions=function() return {SetLabelFormatter=function(_,_,f) assert(f(50) and f(0)=="wie Wuber") end} end,
-  CreateSlider=function() end, CreateCheckbox=function() end, RegisterAddOnCategory=function() end }
+  CreateSlider=function(_,s,_,tip) tips[s.var]=tip end, CreateCheckbox=function(_,s,tip) tips[s.var]=tip end, RegisterAddOnCategory=function() end }
 MinimalSliderWithSteppersMixin={Label={Right=1}}
 WuberMapGroupsDB={radius=60,minGroup="x",gap=99}
 ns.Load("Wuber_MapGroups")
 assert(shown=="Wuber MapGroups" and ns.opt.radius==60 and ns.opt.minGroup==2 and ns.opt.gap==0)
+for key,words in pairs{RADIUS="50 px",MINGROUP="2",ROWS="12",PRICES="an",SMART="an",GAP="wie Wuber",STILL="aus"} do
+  local tip=tips["WUBER_MAPGROUPS_"..key] assert(tip:sub(-#words-12)=="\n\nStandard: "..words,key..": "..tip) end
 local function set(key,v) registered["WUBER_MAPGROUPS_"..key:upper()].set(v) assert(ns.opt[key]==v,key) end
 set("radius",50) assert(WuberMapGroupsDB.radius==nil, "a default is not stored")
 
