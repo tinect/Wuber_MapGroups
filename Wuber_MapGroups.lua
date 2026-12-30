@@ -323,6 +323,7 @@ end
 ---------------------------------------------------------------------------
 
 local function GroupTip(g)
+	if list and list:IsShown() and list.group == g then return end -- (its list is open and says it all)
 	local lines = { { L.drivers:format(#g.drivers) .. "  ·  " .. L.open:format(g.open), "white" } }
 	if g.cheapest then lines[#lines + 1] = { L.from:format(W.Money(g.cheapest)), "gold" } end
 	local newest, oldest = Stamp(g.drivers)
