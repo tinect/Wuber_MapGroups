@@ -1,0 +1,56 @@
+name: Tests
+
+# With every push and pull request, and every two hours: a new Wuber release may change what this addon builds on.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Wuber ${{ matrix.wuber }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        wuber: [v3.0.0, latest] # the oldest version this addon supports, and the newest release
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Find the Wuber release
+        id: wuber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WANTED: ${{ matrix.wuber }}
+        run: |
+          tag=$WANTED
+          if [ "$tag" = latest ]; then
+            tag=$(gh api repos/WuberAddon/wuber/releases/latest --jq .tag_name)
+          fi
+          echo "Testing with Wuber $tag" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Get Wuber's map modules
+        uses: actions/checkout@v7
+        with:
+          repository: WuberAddon/wuber
+          ref: ${{ steps.wuber.outputs.tag }}
+          path: wuber
+          sparse-checkout: Wuber/UI/Map
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - run: npm ci
+        working-directory: tests
+
+      - run: node run.js "$GITHUB_WORKSPACE/wuber/Wuber"
+        working-directory: tests

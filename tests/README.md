@@ -12,6 +12,9 @@ npm test
 Wuber is looked for next to this addon's folder, as in `Interface/AddOns`. Elsewhere: `node run.js /path/to/Wuber`.
 `-v` also shows what the tests print.
 
+GitHub runs them with every push and every two hours (`.github/workflows/tests.yml`), with Wuber 3.0.0 and with Wuber's newest
+release.
+
 - `map_test.lua`: groups, list, prices, clicks, frame levels, "Wuber only" and the hide button; and that the addon
   leaves a Wuber older than 3.0.0 alone.
 - `speed_test.lua`: the options, and that each part of `Speed.lua` saves the work it is meant to.
