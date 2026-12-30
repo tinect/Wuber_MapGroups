@@ -453,6 +453,33 @@ local function Ungroup(pin)
 	pin:Show()
 end
 
+-- The price under an open driver who is in no group, as under a group. (The chosen driver has Wuber's own; your own pin gets none.)
+local prices = setmetatable({}, { __mode = "k" })
+local function PriceUnder(pin)
+	local v, tag = pin.data, prices[pin]
+	local show = type(v) == "table" and v.state == "open" and not v.own and not v.price and (Num(v.fare) or 0) > 0
+	if not show then
+		if tag then tag:Hide() end
+		return
+	end
+	if not tag then
+		tag = PinsMod.PriceTag(pin)
+		prices[pin] = tag
+	end
+	tag:Say(W.Money(v.fare))
+	-- (as Wuber places its own: not smaller on a small map, and 15 below the disc, clear of the ring)
+	local scale = max(1, 1 / (Num(pin.on) or 1))
+	if tag.wide ~= scale then
+		tag.wide = scale
+		tag:SetScale(scale)
+		tag:ClearAllPoints()
+		tag:SetPoint("TOP", pin.body, "BOTTOM", 0, -15 / scale)
+	end
+	local level = (Num(pin.level) or 0) + PIN_LEVELS - 1
+	if tag:GetFrameLevel() ~= level then tag:SetFrameLevel(level) end
+	tag:Show()
+end
+
 local function HookPin(pin)
 	if pin.wuberGroupsHooked then return end
 	pin.wuberGroupsHooked = true
@@ -565,6 +592,7 @@ local function Regroup()
 	for _, pin in ipairs(alone) do
 		if grouped[pin] then Ungroup(pin) end
 		if lowered then PinsMod.SetLevels(pin, level) end
+		PriceUnder(pin)
 	end
 	HideGroups(n + 1)
 	shownGroups = n

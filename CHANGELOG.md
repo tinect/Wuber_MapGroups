@@ -8,6 +8,7 @@ For Wuber 3.0.0, which this version requires.
 - Groups, list and button follow Wuber's new look and its themes
 - Drivers known only by their place, which Wuber now lays round one spot, form one group
 - A row of the list takes no click for half a second after it turned into another driver under the mouse
+- The price is also shown under an open driver who is in no group
 - A group's tooltip stays away while its list is open
 - With a Wuber older than 3.0.0 the addon says so in chat and does nothing
 - Removed: asking for drivers while the map is open. Wuber 3.0.0 does that itself

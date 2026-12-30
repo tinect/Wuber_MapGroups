@@ -12,6 +12,7 @@ Requires Wuber (3.0.0 or newer). OpenMap and Questie are supported but optional.
 - **Groups:** drivers whose pins would overlap become one marker that looks like Wuber's own pin,
   with their number in the middle and the cheapest open price below. Zooming in splits a group, zooming
   out joins it. Drivers on the very same spot stay together. The driver of your ride and your own pin are never grouped.
+- **Single drivers:** an open driver in no group has the price below too.
 - **Left-click on a group:** a list of its drivers (open, busy, paused; the lowest shown price first
   within each). A row works like a pin: left-click to request, right-click for its destination.
 - **One tooltip:** Wuber's card for the place under the cursor stays away while the mouse is on a group.
