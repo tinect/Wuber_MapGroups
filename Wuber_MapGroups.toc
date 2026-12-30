@@ -6,6 +6,7 @@
 ## Version: 1.1.2
 ## X-License: GPL-3.0-only
 ## Category: Transportation
+## X-Curse-Project-ID: 1917879
 ## SavedVariables: WuberMapGroupsDB
 ## SavedVariablesPerCharacter: WuberMapGroupsCache
 ## Dependencies: Wuber

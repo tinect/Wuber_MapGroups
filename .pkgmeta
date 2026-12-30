@@ -1,0 +1,16 @@
+package-as: Wuber_MapGroups
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+required-dependencies:
+  - wuber
+
+optional-dependencies:
+  - openmap
+  - questie
+
+ignore:
+  - release
+  - tests

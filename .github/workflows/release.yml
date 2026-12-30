@@ -1,0 +1,44 @@
+name: Release
+
+# A tag like v1.2.3 is tested, packaged, and published on GitHub and CurseForge (secret CF_API_KEY).
+# Started by hand it only tests and packages: nothing is published.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/tests.yml
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # for the GitHub release
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Tag, .toc and changelog must agree, and the token must be there
+        if: github.event_name == 'push'
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+        run: |
+          version=$(sed -n 's/^## Version: *//p' Wuber_MapGroups.toc)
+          fail() { echo "::error::$1"; exit 1; }
+          [ "$GITHUB_REF_NAME" = "v$version" ] || fail "Tag $GITHUB_REF_NAME, but the .toc says $version"
+          grep -qx "## $version" CHANGELOG.md || fail "CHANGELOG.md has no entry for $version"
+          [ -n "$CF_API_KEY" ] || fail "The secret CF_API_KEY is not set"
+
+      - uses: BigWigsMods/packager@v2
+        with:
+          args: ${{ github.event_name == 'push' && ' ' || '-d' }}
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          GITHUB_OAUTH: ${{ github.token }}
