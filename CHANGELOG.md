@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0
+
+For Wuber 3.0.0, which this version requires.
+
+- Groups work again: Wuber 3.0.0 draws its pins anew, and version 1.0.0 switched itself off with it
+- Groups, list and button follow Wuber's new look and its themes
+- Drivers known only by their place, which Wuber now lays round one spot, form one group
+- A row of the list takes no click for half a second after it turned into another driver under the mouse
+- With a Wuber older than 3.0.0 the addon says so in chat and does nothing
+- Removed: asking for drivers while the map is open. Wuber 3.0.0 does that itself
+
 ## 1.0.0
 
 First public release, for Wuber 2.9.33.

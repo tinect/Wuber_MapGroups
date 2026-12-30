@@ -1,9 +1,9 @@
 ## Interface: 16001
 ## Title: Wuber MapGroups
-## Notes: Unofficial companion for Wuber: groups overlapping drivers on the world map, keeps the open map up to date and adds a hide button.
-## Notes-deDE: Inoffizielle Ergänzung für Wuber: gruppiert überlappende Fahrer auf der Weltkarte, hält die offene Karte aktuell und ergänzt einen Knopf zum Ausblenden.
+## Notes: Unofficial companion for Wuber 3.0.0 or newer: groups overlapping drivers on the world map and adds a hide button.
+## Notes-deDE: Inoffizielle Ergänzung für Wuber ab 3.0.0: gruppiert überlappende Fahrer auf der Weltkarte und ergänzt einen Knopf zum Ausblenden.
 ## Author: tinect
-## Version: 1.0.0
+## Version: 1.1.0
 ## X-License: GPL-3.0-only
 ## Category: Transportation
 ## SavedVariablesPerCharacter: WuberMapGroupsCache

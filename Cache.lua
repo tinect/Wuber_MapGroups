@@ -1,6 +1,6 @@
 -- Wuber MapGroups: unofficial companion addon for Wuber. License: GPL-3.0-only, see LICENSE.
 --
--- Keeps Wuber's drivers over a /reload or a short relog (written against Wuber 2.9.33). Wuber starts with an empty list each
+-- Keeps Wuber's drivers over a /reload or a short relog (written against Wuber 3.0.0). Wuber starts with an empty list each
 -- time and needs minutes to hear everybody again.
 -- Every row keeps the time its driver was last heard, so Wuber's own rule drops it when it would have without the reload:
 -- 150 s after a word on a channel, 660 s after a whisper. Nobody is listed longer than that.
