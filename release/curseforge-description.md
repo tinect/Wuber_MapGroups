@@ -7,7 +7,7 @@ Nineteen Warlocks in Gadgetzan and the map is one big pile of pins? Wuber MapGro
 - **Groups:** overlapping drivers become one marker with their number and the cheapest open price. Zoom in and it splits up. A single open driver has the price below too.
 - **Left-click a group:** see all its drivers, open ones first, then by price. Click one to request a summon.
 - **Right-click a group or pin:** opens Wuber filtered to that destination.
-- **Below quest icons:** Wuber's pins no longer cover your quests (Blizzard's map, OpenMap and Questie).
+- **Below quest icons:** Wuber's pins no longer cover your quests (Blizzard's map, OpenMap and Questie). With "Wuber only" switched on, they are above everything instead.
 - **Hide button:** switch Wuber's pins off and on right on the map.
 - **Age shown:** see how long ago a group's drivers were last heard.
 - **Survives /reload:** drivers already heard come back at once and still expire by Wuber's own rules.

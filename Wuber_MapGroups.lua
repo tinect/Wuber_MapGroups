@@ -143,11 +143,58 @@ local function QuestLevel(stitched)
 	return quest, art and art + 1
 end
 
--- The level for Wuber's pins, and whether it is a lowered one. "Wuber only" darkens everything below Wuber's own level: there they stay.
+-- The level of the pins with "Wuber only" on: over the highest one the game's map has for its icons, but under the dungeon maps that Leatrix
+-- Maps lays over the map (100 above that one) and OpenMap's (at about 8800).
+local function Top()
+	local map = WorldMapFrame
+	local fl = map.GetPinFrameLevelsManager and map:GetPinFrameLevelsManager()
+	local ok, v
+	if fl and fl.GetValidFrameLevel then ok, v = pcall(fl.GetValidFrameLevel, fl, "PIN_FRAME_LEVEL_TOPMOST", 1000) end
+	v = ok and Num(v) or nil
+	return v and v > 1 and min(v + 10, 8000) or 8000
+end
+
+-- With "Wuber only" the pins leave the map's canvas for a layer beside it: OpenMap keeps its own icons (flight points, dungeons, boats) on
+-- one too, and it is drawn whole, so no level on the canvas is sure to be over it. The layer has the canvas's scale at every moment, so
+-- a pin's size and place, which stay reckoned from the canvas, are the same on both.
+local layer
+local function Layer(child)
+	local sc = WorldMapFrame.ScrollContainer
+	if not layer then
+		layer = NewFrame("Frame", sc)
+		layer:SetAllPoints(sc)
+		layer:SetClipsChildren(true)
+		local function follow()
+			local s = Num(child:GetScale())
+			if s and s > 0 then layer:SetScale(s) end
+			layer:SetAlpha(Num(child:GetAlpha()) or 1) -- (OpenMap makes the canvas see-through while it shows a view of its own)
+		end
+		hooksecurefunc(child, "SetScale", follow)
+		hooksecurefunc(child, "SetAlpha", follow)
+		follow()
+	end
+	local level = Top()
+	if layer:GetFrameLevel() ~= level then layer:SetFrameLevel(level) end
+	return layer
+end
+
+-- Puts a frame of the canvas on the layer, or back. True: it was moved, and has lost its level.
+local onLayer = setmetatable({}, { __mode = "k" })
+local function PutOn(f, child, up)
+	if (onLayer[f] or false) == up then return false end
+	onLayer[f] = up or nil
+	f:SetParent(up and Layer(child) or child)
+	return true
+end
+
+local function WuberOnly() return W.db ~= nil and W.db.mapOnly == true and Base.PinsOn() end
+
+-- The level for Wuber's pins, and whether it is another one than Wuber's own: under the quest icons, or with "Wuber only" over everything
+-- (Wuber's own level is over the map's art, but OpenMap and Questie have icons above that).
 local function PinsLevel(child)
 	local stitched = Base.Stitched()
 	local usual = MapMod.PinLevel(child, stitched)
-	if W.db and W.db.mapOnly then return usual, false end
+	if WuberOnly() then return Top() + 1, true end
 	local quest, art = QuestLevel(stitched)
 	if not quest then return usual, false end
 	return min(usual, max(quest - PIN_LEVELS - 1, art or 0)), true
@@ -299,7 +346,7 @@ local function ToggleList(g)
 	if list and list:IsShown() and list.group == g then CloseList() return end
 	if not list then BuildList() end
 	list.offset = 0
-	list:SetFrameLevel(min(9500, WorldMapFrame.ScrollContainer:GetFrameLevel() + 7000))
+	list:SetFrameLevel(min(9500, max(Top() + 200, WorldMapFrame.ScrollContainer:GetFrameLevel() + 7000)))
 	AttachList(g)
 	list:Show()
 end
@@ -542,7 +589,9 @@ local function Regroup()
 		return a.key < b.key
 	end)
 
-	local level, lowered = PinsLevel(child)
+	local level, moved = PinsLevel(child)
+	local top = WuberOnly()
+	if top then Layer(child) end
 	local n = 0
 	for i, spot in ipairs(spots) do
 		if not spot.done then
@@ -574,7 +623,8 @@ local function Regroup()
 				g:SetScale(size / step)
 				g:ClearAllPoints()
 				g:SetPoint("CENTER", child, "TOPLEFT", x / #members / size, -y / #members / size)
-				local want = level + PIN_LEVELS - 3 -- (glow, ring, body, price: the last one level with the top of a pin)
+				if PutOn(g, child, top) then g.level = nil end
+				local want = level + (top and PIN_LEVELS or 0) + PIN_LEVELS - 3 -- (glow, ring, body, price: the last one level with the top of a pin)
 				if g.level ~= want then
 					g.level = want
 					g:SetFrameLevel(want)
@@ -591,7 +641,16 @@ local function Regroup()
 	end
 	for _, pin in ipairs(alone) do
 		if grouped[pin] then Ungroup(pin) end
-		if lowered then PinsMod.SetLevels(pin, level) end
+		if PutOn(pin, child, top) then
+			local was = pin.level
+			pin.level = nil
+			PinsMod.SetLevels(pin, was)
+		end
+		if moved then
+			-- (over everything there is room for Wuber's own order: you at the bottom, the chosen driver on top)
+			local over = top and (pin.chosen and 2 * PIN_LEVELS or not (pin.data and pin.data.own) and PIN_LEVELS) or 0
+			PinsMod.SetLevels(pin, level + over)
+		end
 		PriceUnder(pin)
 	end
 	HideGroups(n + 1)
@@ -643,6 +702,38 @@ local function EnsureToggle()
 end
 
 ---------------------------------------------------------------------------
+-- What stands over the pins
+---------------------------------------------------------------------------
+
+-- With "Wuber only" the pins lie over the buttons on the map and over Wuber's card by the cursor: those go above them for as long, and
+-- back to the level Wuber gives them after it (its buttons: 600 over the map; .level of a button is the map's level, not its own).
+local lifted = {}
+
+local function Lift(f, level, usual)
+	if type(f) ~= "table" then return end
+	local on = WuberOnly()
+	local want = on and level or lifted[f] and usual
+	if want and f:GetFrameLevel() ~= want then f:SetFrameLevel(want) end
+	lifted[f] = on or nil
+end
+
+local function ButtonLevel() return min(9990, WorldMapFrame.ScrollContainer:GetFrameLevel() + 600) end
+
+local function LiftAll()
+	local hover = type(MapMod.hover) == "table" and MapMod.hover or {}
+	local usual, top = ButtonLevel(), Top()
+	local child = Base.Canvas()
+	if hover.tag then
+		if child and PutOn(hover.tag, child, WuberOnly()) then lifted[hover.tag] = true end -- (its level is set again, either way)
+		Lift(hover.tag, top + 60, hover.tag.level)
+	end
+	top = max(top + 70, usual)
+	Lift(hover.button, top, usual)
+	Lift(type(M.OnlyPill) == "function" and M.OnlyPill() or nil, top, usual)
+	Lift(toggle, top, usual)
+end
+
+---------------------------------------------------------------------------
 -- Wiring
 ---------------------------------------------------------------------------
 
@@ -654,6 +745,7 @@ local function Tick(self, elapsed)
 	if self.wait < TICK then return end
 	self.wait = 0
 	if toggle then Safe("map groups button", PlaceToggle) end
+	Safe("map groups levels", LiftAll)
 	-- the ages in the open tooltip and list, once a second
 	self.age = (self.age or 0) + 1
 	if self.age * TICK >= 1 then
@@ -682,5 +774,6 @@ function M.Refresh(...)
 	Safe("map groups button", function()
 		EnsureToggle()
 		PaintToggle()
+		LiftAll()
 	end)
 end

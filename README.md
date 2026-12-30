@@ -21,7 +21,7 @@ Requires Wuber (3.0.0 or newer). OpenMap and Questie are supported but optional.
 - **"Hide Wuber" button** in the map's bottom corner. It switches Wuber's own setting
   "Drivers on the world map" and stays there to switch it back on.
 - **Under quest icons:** the pins are drawn above the map's art and below quest icons. While
-  "Wuber only" is on they keep Wuber's own level, or its dimming would cover them.
+  "Wuber only" is on they are above every icon on the map instead.
 - **Age:** a group's tooltip and list say how long ago the last of its drivers was heard, the tooltip also how
   old its oldest entry is (from a minute on).
 - **Drivers survive a `/reload`** or a short relog (`Cache.lua`, per character). Wuber forgets them and
