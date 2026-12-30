@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+- Fixed: with Wuber 3.0.2, the tooltip of a driver could name other drivers nearby as well
+
 ## 1.1.1
 
 - Fixed: after zooming, the background of a price tag could cover a large part of the map
