@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- Fixed: after zooming, the background of a price tag could cover a large part of the map
+
 ## 1.1.0
 
 For Wuber 3.0.0, which this version requires.

@@ -3,7 +3,7 @@
 ## Notes: Unofficial companion for Wuber 3.0.0 or newer: groups overlapping drivers on the world map and adds a hide button.
 ## Notes-deDE: Inoffizielle Ergänzung für Wuber ab 3.0.0: gruppiert überlappende Fahrer auf der Weltkarte und ergänzt einen Knopf zum Ausblenden.
 ## Author: tinect
-## Version: 1.1.0
+## Version: 1.1.1
 ## X-License: GPL-3.0-only
 ## Category: Transportation
 ## SavedVariables: WuberMapGroupsDB
