@@ -17,6 +17,7 @@ release.
 
 - `map_test.lua`: groups, list, prices, clicks, frame levels, "Wuber only" and the hide button; and that the addon
   leaves a Wuber older than 3.0.0 alone.
+- `status_test.lua`: the words of the status button, its click, and which older drivers are shown in grey.
 - `speed_test.lua`: the options, and that each part of `Speed.lua` saves the work it is meant to.
 - `cache_test.lua`: which drivers survive a `/reload`, a relog and a restart of the client.
 

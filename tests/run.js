@@ -15,6 +15,7 @@ if (!fs.existsSync(path.join(wuber, 'UI', 'Map', 'Map.lua'))) {
 const tests = [
   ['map', 'map_test.lua', {}, 'stub.lua'],
   ['old Wuber', 'map_test.lua', { OLDV: '2.9.33' }, 'stub.lua'],
+  ['status', 'status_test.lua', {}, 'stub.lua'],
   ['speed and options', 'speed_test.lua', {}, 'stub.lua'],
   ['cache', 'cache_test.lua', {}],
 ]

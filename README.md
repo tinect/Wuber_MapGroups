@@ -20,6 +20,12 @@ Requires Wuber (3.0.0 or newer). OpenMap and Questie are supported but optional.
   A group with several destinations uses the most common one.
 - **"Hide Wuber" button** in the map's bottom corner. It switches Wuber's own setting
   "Drivers on the world map" and stays there to switch it back on.
+- **Status button** above it (`Status.lua`): how many drivers there are, when one was last heard, and whether Wuber
+  is looking for more or why it can't (combat, instance, ride). Its tooltip says whether Wuber is live, and when the game server refuses its channel. A click is Wuber's own "Ping drivers", at most every 30 s.
+- **Older drivers in grey:** with the map and its window closed Wuber leaves its channel after two minutes and its
+  list runs empty some minutes later. Drivers it no longer lists stay for up to 30 minutes after their last word, with
+  their age, wherever no current driver is near. Whoever closed, paused or can't be reached is not shown, and nobody is
+  after ten minutes in the channel without a word. Saved per character. A click opens the place in Wuber.
 - **Under quest icons:** the pins are drawn above the map's art and below quest icons. While
   "Wuber only" is on they are above every icon on the map instead.
 - **Age:** a group's tooltip and list say how long ago the last of its drivers was heard, the tooltip also how
@@ -41,6 +47,8 @@ In the game: Options > AddOns > Wuber MapGroups. Every change applies at once.
 | Drivers needed for a group | 2 | |
 | Rows in the driver list | 12 | the mouse wheel reaches the others |
 | Price under single drivers | on | |
+| Show the age of the data | on | the status button |
+| Older drivers in grey | on | |
 | Skip needless work | on | see below; the map looks the same |
 | Update drivers at most every | as Wuber | up to 2 s; map, lists and nameplates can then be this far behind |
 | Icons without rotation | off | the light round the icons and the portal in them stand still |

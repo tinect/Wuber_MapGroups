@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- New: a status button on the map says how many drivers there are, when one was last heard and whether Wuber is looking for more. A click on it searches at once
+- New: drivers Wuber no longer lists stay on the map in grey for up to 30 minutes, with their age, so a map opened after a while is not empty
+- Both can be switched off in the options
+- The option "Update drivers at most every" now names the pace of Wuber 3.0.3
+
 ## 1.1.2
 
 - Fixed: with Wuber 3.0.2, the tooltip of a driver could name other drivers nearby as well

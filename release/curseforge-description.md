@@ -9,6 +9,8 @@ Nineteen Warlocks in Gadgetzan and the map is one big pile of pins? Wuber MapGro
 - **Right-click a group or pin:** opens Wuber filtered to that destination.
 - **Below quest icons:** Wuber's pins no longer cover your quests (Blizzard's map, OpenMap and Questie). With "Wuber only" switched on, they are above everything instead.
 - **Hide button:** switch Wuber's pins off and on right on the map.
+- **Status on the map:** how many drivers there are, when one was last heard, and whether Wuber is still looking. Click it to search at once.
+- **Older drivers in grey:** opened the map after a while? Drivers from the last 30 minutes are shown in grey with their age until news comes in.
 - **Age shown:** see how long ago a group's drivers were last heard.
 - **Smoother map:** Wuber has less to work out while the map is open, most of all with OpenMap. If you have many drivers around, you can slow its updates down or stop the icons turning.
 - **Options:** in the game's settings under AddOns: grouping distance, drivers per group, list rows and more.

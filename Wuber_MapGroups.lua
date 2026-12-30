@@ -541,6 +541,7 @@ local function RefitTag(tag)
 end
 
 local function RefitTags()
+	if ns.RefitOld then ns.RefitOld() end
 	for i = 1, shownGroups do RefitTag(groups[i].tag) end
 	for _, pin in ipairs(Base.pins) do
 		if pin:IsShown() then
@@ -575,6 +576,7 @@ local function Regroup()
 	if not w then
 		HideGroups(1)
 		CloseList()
+		if ns.DrawOld then ns.DrawOld() end
 		return
 	end
 	-- fit: how large Wuber draws its pins on a map of this size; wide: the scale of the map's window
@@ -680,6 +682,7 @@ local function Regroup()
 	end
 	HideGroups(n + 1)
 	shownGroups = n
+	if ns.DrawOld then ns.DrawOld(child, w, h, size, step, radius, level, top) end
 	RefitTags()
 	-- (Wuber 3.0.2 filled the card of the pin under the mouse while the pins in groups were still up, and may have named them on it)
 	local owner = T.TipOwner and T.TipOwner()
@@ -698,6 +701,7 @@ local CORNERS = { "BOTTOMRIGHT", "BOTTOMLEFT", "TOPRIGHT", "TOPLEFT" } -- (as Wu
 local function PlaceToggle()
 	local only = type(M.OnlyPill) == "function" and M.OnlyPill()
 	local corner = only and CORNERS[only.corner] or toggle.corner or CORNERS[1]
+	if ns.PlaceStatus then ns.PlaceStatus(corner) end
 	if toggle.corner == corner then return end
 	toggle.corner = corner
 	toggle:ClearAllPoints()
@@ -760,6 +764,7 @@ local function LiftAll()
 	Lift(hover.button, top, usual)
 	Lift(type(M.OnlyPill) == "function" and M.OnlyPill() or nil, top, usual)
 	Lift(toggle, top, usual)
+	Lift(ns.status, top, usual)
 end
 
 ---------------------------------------------------------------------------
@@ -781,6 +786,7 @@ local function Tick(self, elapsed)
 		self.age = 0
 		if overGroup and overGroup:IsVisible() then Safe("map groups tip", GroupTip, overGroup) end
 		if list and list:IsShown() and list.group then Safe("map groups list", FillStamp) end
+		if ns.StatusTick then Safe("map groups status", ns.StatusTick) end
 	end
 	if not Base.PinsOn() then return end
 	local child = Base.Canvas()
@@ -803,6 +809,7 @@ function M.Refresh(...)
 	Safe("map groups", Regroup)
 	Safe("map groups button", function()
 		EnsureToggle()
+		if ns.PaintStatus then ns.PaintStatus() end
 		PaintToggle()
 		LiftAll()
 	end)
@@ -814,3 +821,6 @@ function ns.Changed()
 	if ns.DrawNow then ns.DrawNow() end
 	Safe("map groups options", M.Refresh)
 end
+
+-- What Status.lua, loaded after this file, uses of it.
+ns.kit = { Tip = Tip, TipHide = TipHide, OnClick = OnClick, Ago = Ago, PutOn = PutOn, RefitTag = RefitTag }

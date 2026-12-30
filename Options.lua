@@ -10,6 +10,8 @@ local OPTIONS = { -- in the order they are shown; from, to, step: a slider, else
 	{ key = "minGroup", default = 2, from = 2, to = 10, step = 1, unit = "%d" },
 	{ key = "rows", default = 12, from = 5, to = 20, step = 1, unit = "%d" },
 	{ key = "prices", default = true },
+	{ key = "status", default = true },
+	{ key = "old", default = true },
 	{ head = "speed" },
 	{ key = "smart", default = true },
 	{ key = "gap", default = 0, from = 0, to = 2, step = 0.5, unit = "%.1f s" },
@@ -22,8 +24,10 @@ local TEXT = GetLocale() == "deDE" and {
 	minGroup = { "Gruppe ab so vielen Fahrern", "Weniger Fahrer bleiben einzelne Icons." },
 	rows = { "Zeilen in der Fahrerliste", "Weitere Fahrer erreichst du mit dem Mausrad." },
 	prices = { "Preis unter einzelnen Fahrern", "Zeigt den Preis auch unter offenen Fahrern ohne Gruppe." },
+	status = { "Stand der Daten anzeigen", "Zeigt auf der Karte, wie viele Fahrer Wuber kennt, wann zuletzt einer zu hören war und ob gesucht wird. Ein Klick darauf sucht sofort." },
+	old = { "Ältere Fahrer in Grau", "Zeigt Fahrer, die Wuber nicht mehr führt, bis zu 30 Minuten nach ihrer letzten Meldung, mit deren Alter. Sie sind vielleicht nicht mehr da." },
 	smart = { "Unnötige Arbeit sparen", "Wuber rechnet auf der Karte vieles mehrfach aus. Das Addon merkt sich die Ergebnisse kurz und zeichnet beim Verschieben von OpenMap erst danach neu. Die Karte sieht gleich aus." },
-	gap = { "Fahrer höchstens alle ... aktualisieren", "Bremst Wubers Aktualisierung bei vielen Fahrern. Karte, Listen und Namensplaketten hinken dann bis zu so lange hinterher. Wuber selbst: Listen bis zu 10×, Karte bis zu 4× pro Sekunde." },
+	gap = { "Fahrer höchstens alle ... aktualisieren", "Bremst Wubers Aktualisierung bei vielen Fahrern. Karte, Listen und Namensplaketten hinken dann bis zu so lange hinterher. Wuber selbst: Karte bis zu 2×, Fahrerliste meist 1× pro Sekunde." },
 	still = { "Icons ohne Drehung", "Das Licht um die Icons und das Portal darin stehen auf der Karte still." },
 } or {
 	map = "Map", speed = "Performance", off = "as Wuber", default = "Default: %s", yes = "on", no = "off",
@@ -31,8 +35,10 @@ local TEXT = GetLocale() == "deDE" and {
 	minGroup = { "Drivers needed for a group", "Fewer drivers stay single icons." },
 	rows = { "Rows in the driver list", "The mouse wheel reaches the others." },
 	prices = { "Price under single drivers", "Also shows the price under open drivers who are in no group." },
+	status = { "Show the age of the data", "Shows on the map how many drivers Wuber knows, when one was last heard and whether it is looking. A click on it searches at once." },
+	old = { "Older drivers in grey", "Shows drivers Wuber no longer lists for up to 30 minutes after they were last heard, with their age. They may be gone." },
 	smart = { "Skip needless work", "Wuber works many things out again and again on the map. The addon keeps the results for a moment, and redraws after OpenMap was moved, not during it. The map looks the same." },
-	gap = { "Update drivers at most every", "Slows Wuber's updates down when there are many drivers. The map, lists and nameplates can then be this far behind. Wuber itself: lists up to 10 times, the map up to 4 times a second." },
+	gap = { "Update drivers at most every", "Slows Wuber's updates down when there are many drivers. The map, lists and nameplates can then be this far behind. Wuber itself: the map up to twice, the driver list usually once a second." },
 	still = { "Icons without rotation", "The light round the icons and the portal in them stand still on the map." },
 }
 

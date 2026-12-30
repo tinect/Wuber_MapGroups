@@ -3,12 +3,12 @@
 ## Notes: Unofficial companion for Wuber 3.0.0 or newer: groups overlapping drivers on the world map and adds a hide button.
 ## Notes-deDE: Inoffizielle Ergänzung für Wuber ab 3.0.0: gruppiert überlappende Fahrer auf der Weltkarte und ergänzt einen Knopf zum Ausblenden.
 ## Author: tinect
-## Version: 1.1.2
+## Version: 1.2.0
 ## X-License: GPL-3.0-only
 ## Category: Transportation
 ## X-Curse-Project-ID: 1917879
 ## SavedVariables: WuberMapGroupsDB
-## SavedVariablesPerCharacter: WuberMapGroupsCache
+## SavedVariablesPerCharacter: WuberMapGroupsCache, WuberMapGroupsOld
 ## Dependencies: Wuber
 ## OptionalDeps: OpenMap, Questie
 
@@ -16,3 +16,4 @@ Options.lua
 Cache.lua
 Speed.lua
 Wuber_MapGroups.lua
+Status.lua
