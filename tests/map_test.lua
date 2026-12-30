@@ -72,6 +72,14 @@ for _,g in ipairs(groups()) do assert(g.parent==canvas and g.lvl<2126 and g.lvl=
 for _,q in ipairs(mods["UI.Map.Base"].pins) do assert(not q.shown or (q.parent==canvas and q.lvl==q.level and q.level<2200)) end
 for i=1,3 do W.db.mapOnly=true clock=clock+5 W.Map.Refresh() W.db.mapOnly=nil clock=clock+5 W.Map.Refresh() end
 assert(#groups()==2 and pinsUp()==2)
+-- price tags: cut for the scale they have in the end, also when Wuber scales its pins later
+local function cutRight() for _,f in ipairs({solo,table.unpack(groups())}) do for _,k in ipairs({f.tag or false,price(f) or false}) do
+  if k and k.shown then assert(math.abs(k.wuberShapes[1].scale/k:GetEffectiveScale()-1)<0.011,"corners cut for another scale") end end end end
+local function tick() for _,k in ipairs(WorldMapFrame.kids) do if k.scripts.OnUpdate then k.scripts.OnUpdate(k,1) end end end
+cutRight()
+local was=canvas.scale canvas:SetScale(0.02) for _,f in ipairs(groups()) do f.tag:Hide() f.tag:Show() end price(solo).wuberShapes[1]:Fit()
+canvas:SetScale(was) tick() cutRight()
+canvas:SetScale(was*3) tick() tick() cutRight() canvas:SetScale(was) tick() tick() cutRight()
 -- toggle
 local t for _,k in ipairs(sc.kids) do if k.label and k.label.text_=="Wuber ausblenden" then t=k end end
 t.scripts.OnClick(t,"LeftButton") assert(W.db.mapPins==false and #groups()==0 and pinsUp()==0 and t.shown) print(t.label.text_)

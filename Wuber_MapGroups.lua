@@ -37,7 +37,7 @@ local PIN_LEVELS = 7    -- frame levels above its own that one of Wuber's pins u
 
 local MEDIA, PIN = Base.MEDIA, Base.PIN
 local NewFrame, OnMap, Pic, Num, Safe = Base.NewFrame, Base.OnMap, Base.Pic, W.Num, W.Safe
-local floor, max, min = math.floor, math.max, math.min
+local abs, floor, max, min = math.abs, math.floor, math.max, math.min
 
 local L = GetLocale() == "deDE" and {
 	hide = "Wuber ausblenden", show = "Wuber einblenden",
@@ -526,6 +526,27 @@ local function PriceUnder(pin)
 	tag:Show()
 end
 
+-- Wuber cuts the corners of a price tag for the scale it has when it is made, shown or given another height. In the middle of a zoom that
+-- can be a tiny one: the corners then stay many times too large and cover the map, for a new scale alone cuts none anew. This does.
+local function RefitTag(tag)
+	if not (tag and tag.wuberShapes and T.PixelScale and tag:IsVisible()) then return end
+	local k = T.PixelScale(tag)
+	for _, shape in ipairs(tag.wuberShapes) do
+		local cut = Num(shape.scale)
+		if cut and abs(cut / k - 1) > 0.01 then shape:Fit() end
+	end
+end
+
+local function RefitTags()
+	for i = 1, shownGroups do RefitTag(groups[i].tag) end
+	for _, pin in ipairs(Base.pins) do
+		if pin:IsShown() then
+			RefitTag(prices[pin])
+			RefitTag(pin.tag)
+		end
+	end
+end
+
 local function HookPin(pin)
 	if pin.wuberGroupsHooked then return end
 	pin.wuberGroupsHooked = true
@@ -618,9 +639,9 @@ local function Regroup()
 					grouped[m.pin] = true
 					m.pin:Hide()
 				end
-				Describe(g, members)
-				-- one size at every zoom, as Wuber's pins (offsets are in the marker's own scaled units)
+				-- one size at every zoom, as Wuber's pins (offsets are in the marker's own scaled units); before its price is said (RefitTag)
 				g:SetScale(size / step)
+				Describe(g, members)
 				g:ClearAllPoints()
 				g:SetPoint("CENTER", child, "TOPLEFT", x / #members / size, -y / #members / size)
 				if PutOn(g, child, top) then g.level = nil end
@@ -656,6 +677,7 @@ local function Regroup()
 	end
 	HideGroups(n + 1)
 	shownGroups = n
+	RefitTags()
 	KeepList()
 end
 
@@ -761,6 +783,7 @@ local function Tick(self, elapsed)
 	if not w then return end
 	local fit, wide = Base.MapFit()
 	if w ~= lastW or h ~= lastH or s ~= lastS or fit ~= lastFit or wide ~= lastWide then Safe("map groups", Regroup) end
+	Safe("map groups tags", RefitTags) -- (Wuber's tick, which scales its pins, may come after the regrouping)
 end
 
 local refresh = M.Refresh

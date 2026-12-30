@@ -91,7 +91,9 @@ W.UI={Show=function(a,b) log[#log+1]=a..":"..tostring(b) return true end,Picked=
 local tipOwner
 local TH={C={},SetIcon=function() end,SetFont=function() end,TipShow=function(o,t,l) W.tip={o,t,l} tipOwner=o end,TipHide=function(o) if o==nil or o==tipOwner then tipOwner=nil end end,
  TipOwner=function() return tipOwner end,RGB=function() return .5,.4,.9,1 end,Look=function() return {1,.8,.2,1} end,HasArt=function() return true end,MayMove=function() return "full" end,
- Code=function() return "" end,Changed=function() return true end,OnTheme=function() end,FitWidth=function(_,w) return #w*6 end,Surface=function(f) return {edge={Even=function() end},SetKind=function() end} end,
+ Code=function() return "" end,Changed=function() return true end,OnTheme=function() end,FitWidth=function(_,w) return #w*6 end,PixelScale=function(f) return f:GetEffectiveScale() end,
+ -- (as Wuber: corners are cut for the scale of the moment, and again when the frame is shown, not when it is scaled)
+ Surface=function(f) local s={Fit=function(s) s.scale=f:GetEffectiveScale() end} s:Fit() f.wuberShapes={s} f:SetScript("OnShow",function() s:Fit() end) return {edge={Even=function() end},SetKind=function() end} end,
  Animate={SpinSet=function() return {Add=function() end,Remove=function() end} end}}
 TH.Text=function(p) return p:CreateFontString() end TH.Icon=function(p) return p:CreateTexture() end
 TH.Pill=function(p,w,st,wd,h) local b=CreateFrame("Button",nil,p) b:SetSize(wd,h) b.label=b:CreateFontString() b.label:SetText(w) b.SetLabel=function(s,x) s.label:SetText(x) end b.SetStyle=function() end b.SetSign=function() end return b end
