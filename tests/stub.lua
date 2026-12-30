@@ -81,7 +81,7 @@ local heard={} function W.Listen(n,f) heard[n]=heard[n] or {} table.insert(heard
 function W.Now() return clock end function W.Sound() end
 function W.SamePlace(a,b) return a==b end function W.GoesTo() return false end function W.ExactPlace(n) return {name=n} end
 function W.LowerFare(a,b) return not b or a.price<b.price end
-function W.DriverBeacon() return nil end
+function W.DriverBeacon() return nil end function W.GuildRideWith() return false end
 function W.DriversSorted() local l={} for _,d in pairs(W.drivers) do l[#l+1]=d end return l end
 W.PLACES={} W.INSTANCE_PLACE={} function W.InCombat() return false end function W.VigGold() return false end
 W.UI={Show=function(a,b) log[#log+1]=a..":"..tostring(b) return true end,Picked=function() end,Toast=function() end,

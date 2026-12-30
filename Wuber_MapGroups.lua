@@ -217,6 +217,9 @@ local function Row(i)
 	local row = list.rows[i]
 	if row then return row end
 	row = NewFrame("Button", list)
+	-- (Wuber 3.0.2: the card of a pin also names the drivers on the screen under it, but never on the chosen driver's pin. Nor on a row:
+	-- it is about its own driver, whatever pins the list lies over)
+	row.chosen = true
 	row:SetSize(LIST_W - 2 * PAD + 8, ROW_H)
 	row:SetPoint("TOPLEFT", PAD - 4, -(PAD + 20 + (i - 1) * ROW_H))
 	row.light = row:CreateTexture(nil, "BACKGROUND")
@@ -678,6 +681,9 @@ local function Regroup()
 	HideGroups(n + 1)
 	shownGroups = n
 	RefitTags()
+	-- (Wuber 3.0.2 filled the card of the pin under the mouse while the pins in groups were still up, and may have named them on it)
+	local owner = T.TipOwner and T.TipOwner()
+	if owner and owner.crowd then PinsMod.Tooltip(owner) end
 	KeepList()
 end
 

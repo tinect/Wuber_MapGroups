@@ -72,6 +72,28 @@ for _,g in ipairs(groups()) do assert(g.parent==canvas and g.lvl<2126 and g.lvl=
 for _,q in ipairs(mods["UI.Map.Base"].pins) do assert(not q.shown or (q.parent==canvas and q.lvl==q.level and q.level<2200)) end
 for i=1,3 do W.db.mapOnly=true clock=clock+5 W.Map.Refresh() W.db.mapOnly=nil clock=clock+5 W.Map.Refresh() end
 assert(#groups()==2 and pinsUp()==2)
+-- Wuber 3.0.2: pins that lie on each other share one card and one click, by where they are on the screen
+do
+  local key,dest=solo.key,W.drivers[solo.key].dest
+  local function middle(f,x) f.GetCenter=function(self) return x/self:GetEffectiveScale(),300/self:GetEffectiveScale() end end
+  middle(solo,300)
+  -- the list lies over the pin of a driver to the same place: a row's card is about its own driver only
+  local mine
+  for _,k in ipairs(groups()) do for _,d in ipairs(k.drivers) do if d.key~=key then mine=mine or {k,d} end end end
+  mine[1].scripts.OnClick(mine[1],"LeftButton") assert(list.shown)
+  local row for _,r in ipairs(list.rows) do if r.shown and not row then row=r end end
+  local rd=W.drivers[row.key] local was=rd.dest rd.dest=dest
+  middle(row,300) row.scripts.OnEnter(row)
+  assert(W.tip[1]==row and W.tip[2]~="To "..dest,"a row's card shows the pins under the list") assert(not row.crowd)
+  row.scripts.OnLeave(row) rd.dest=was list:Hide()
+  -- a pin beside a grouped one: Wuber fills its card while all pins are shown; the grouped one is in the group's list, not in this card
+  local other for _,p in ipairs(mods["UI.Map.Base"].pins) do if p.key==mine[2].key then other=p end end
+  local od=W.drivers[other.key] was=od.dest od.dest=dest middle(other,302)
+  solo.scripts.OnEnter(solo) assert(not solo.crowd) clock=clock+5 W.Map.Refresh()
+  assert(solo.shown and not other.shown) assert(not solo.crowd,"a grouped driver in a single pin's card")
+  solo.scripts.OnLeave(solo) od.dest=was
+  for _,f in ipairs{solo,row,other} do f.GetCenter=nil end clock=clock+5 W.Map.Refresh()
+end
 -- price tags: cut for the scale they have in the end, also when Wuber scales its pins later
 local function cutRight() for _,f in ipairs({solo,table.unpack(groups())}) do for _,k in ipairs({f.tag or false,price(f) or false}) do
   if k and k.shown then assert(math.abs(k.wuberShapes[1].scale/k:GetEffectiveScale()-1)<0.011,"corners cut for another scale") end end end end
